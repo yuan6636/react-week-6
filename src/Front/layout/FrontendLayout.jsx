@@ -1,4 +1,4 @@
-import { Outlet, Link } from "react-router";
+import { Outlet, Link } from "react-router-dom";
 
 const FrontendLayout = () => {
   return (
@@ -38,6 +38,11 @@ const FrontendLayout = () => {
                 <li className="nav-item">
                   <Link className="nav-link" to="/cart">
                     購物車
+                  </Link>
+                </li>
+                <li className="nav-item">
+                  <Link className="nav-link" to="/admin/login">
+                    後台登入
                   </Link>
                 </li>
               </ul>
