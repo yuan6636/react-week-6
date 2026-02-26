@@ -2,6 +2,7 @@ import axios from "axios";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useForm } from "react-hook-form";
+import { Oval } from "react-loader-spinner";
 
 import { formatCurrency } from "../utils/formatters";
 
@@ -10,6 +11,7 @@ const API_PATH = import.meta.env.VITE_API_PATH;
 
 const Cart = () => {
   const [cart, setCart] = useState([]);
+  const [loadingCart, setLoadingCart] = useState(false);
   const {
     register,
     handleSubmit,
@@ -20,12 +22,15 @@ const Cart = () => {
   })
   
   const getCart = async() => {
+    setLoadingCart(true);
     try {
       const res = await axios.get(`${API_BASE}/api/${API_PATH}/cart`);
       setCart(res.data.data);
     } catch (error) {
       const errMsg = error.response?.data?.message || error.message;
       console.error("取得購物車失敗", errMsg);
+    } finally {
+      setLoadingCart(false);
     }
   }
 
@@ -88,7 +93,7 @@ const Cart = () => {
       reset();
       getCart();
     } catch (error) {
-      alert(`送出訂單失敗: ${error?.response?.data?.message}`);
+      alert('送出訂單失敗');
       console.error('送出訂單失敗', error?.response?.data?.message);
     }
   }
@@ -109,7 +114,7 @@ const Cart = () => {
           </Link>
           <button
             type="button"
-            className={`btn btn-danger ${cart?.carts?.length === 0 && "d-none"}`}
+            className={`btn btn-danger ${cart?.carts?.length === 0 && 'd-none'}`}
             onClick={() => deleteCartAll()}
           >
             清空購物車
@@ -126,7 +131,22 @@ const Cart = () => {
           </tr>
         </thead>
         <tbody>
-          {cart?.carts?.length === 0 && (
+          {loadingCart ? (
+            <tr>
+              <td colSpan={4} className="py-5">
+                <Oval
+                  visible={true}
+                  height="160"
+                  width="160"
+                  color="#0d6efd"
+                  secondaryColor="#cff4fc"
+                  ariaLabel="oval-loading"
+                  wrapperClass="d-flex justify-content-center align-items-center"
+                  strokeWidth="10"
+                />
+              </td>
+            </tr>
+          ) : cart?.carts?.length === 0 ? (
             <tr>
               <td
                 colSpan={4}
@@ -135,71 +155,72 @@ const Cart = () => {
                 購物車目前沒有商品，趕緊去選購吧！
               </td>
             </tr>
+          ) : (
+            cart?.carts?.map((cartItem) => (
+              <tr key={cartItem.id}>
+                <th scope="row">
+                  <button
+                    type="button"
+                    className="btn btn-danger"
+                    onClick={() => deleteCart(cartItem.id)}
+                  >
+                    刪除
+                  </button>
+                </th>
+                <td>{cartItem.product.title}</td>
+                <td>
+                  <div className="input-group w-50">
+                    <button
+                      className="btn btn-light p-1 border border-light-subtle"
+                      type="button"
+                      id="button-increaseQty"
+                      onClick={() => updateQty(cartItem, 1)}
+                    >
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        width="20"
+                        height="20"
+                        fill="currentColor"
+                        className="bi bi-plus"
+                        viewBox="0 0 16 16"
+                      >
+                        <path d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4" />
+                      </svg>
+                    </button>
+                    <button
+                      className="btn btn-light p-1 border border-light-subtle"
+                      type="button"
+                      id="button-decreaseQty"
+                      onClick={() => updateQty(cartItem, -1)}
+                    >
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        width="20"
+                        height="20"
+                        fill="currentColor"
+                        className="bi bi-dash"
+                        viewBox="0 0 16 16"
+                      >
+                        <path d="M4 8a.5.5 0 0 1 .5-.5h7a.5.5 0 0 1 0 1h-7A.5.5 0 0 1 4 8" />
+                      </svg>
+                    </button>
+                    <input
+                      type="text"
+                      className="form-control bg-white"
+                      aria-label="商品數量"
+                      aria-describedby="product-unit"
+                      value={cartItem.qty}
+                      disabled
+                    />
+                    <span className="input-group-text" id="product-unit">
+                      {cartItem.product.unit}
+                    </span>
+                  </div>
+                </td>
+                <td>{`NT${formatCurrency(cartItem.final_total)}`}</td>
+              </tr>
+            ))
           )}
-          {cart?.carts?.map((cartItem) => (
-            <tr key={cartItem.id}>
-              <th scope="row">
-                <button
-                  type="button"
-                  className="btn btn-danger"
-                  onClick={() => deleteCart(cartItem.id)}
-                >
-                  刪除
-                </button>
-              </th>
-              <td>{cartItem.product.title}</td>
-              <td>
-                <div className="input-group w-50">
-                  <button
-                    className="btn btn-light p-1 border border-light-subtle"
-                    type="button"
-                    id="button-increaseQty"
-                    onClick={() => updateQty(cartItem, 1)}
-                  >
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      width="20"
-                      height="20"
-                      fill="currentColor"
-                      className="bi bi-plus"
-                      viewBox="0 0 16 16"
-                    >
-                      <path d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4" />
-                    </svg>
-                  </button>
-                  <button
-                    className="btn btn-light p-1 border border-light-subtle"
-                    type="button"
-                    id="button-decreaseQty"
-                    onClick={() => updateQty(cartItem, -1)}
-                  >
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      width="20"
-                      height="20"
-                      fill="currentColor"
-                      className="bi bi-dash"
-                      viewBox="0 0 16 16"
-                    >
-                      <path d="M4 8a.5.5 0 0 1 .5-.5h7a.5.5 0 0 1 0 1h-7A.5.5 0 0 1 4 8" />
-                    </svg>
-                  </button>
-                  <input
-                    type="text"
-                    className="form-control bg-white"
-                    aria-label="商品數量"
-                    aria-describedby="product-unit"
-                    value={cartItem.qty}
-                    disabled
-                  />
-                  <span className="input-group-text" id="product-unit">
-                    {cartItem.product.unit}
-                  </span>
-                </div>
-              </td>
-              <td>{`NT${formatCurrency(cartItem.final_total)}`}</td>
-            </tr>
-          ))}
         </tbody>
         <tfoot>
           <tr>
@@ -223,13 +244,13 @@ const Cart = () => {
             <input
               id="name"
               type="text"
-              className={`form-control ${errors.name && "is-invalid"}`}
+              className={`form-control ${errors.name && 'is-invalid'}`}
               placeholder="請輸入姓名"
-              {...register("name", {
-                required: "姓名不得留空",
+              {...register('name', {
+                required: '姓名不得留空',
                 minLength: {
                   value: 2,
-                  message: "姓名至少兩個字以上",
+                  message: '姓名至少兩個字以上',
                 },
               })}
             />
@@ -244,13 +265,13 @@ const Cart = () => {
             <input
               id="email"
               type="email"
-              className={`form-control ${errors.email && "is-invalid"}`}
+              className={`form-control ${errors.email && 'is-invalid'}`}
               placeholder="請輸入 Email"
-              {...register("email", {
-                required: "電子信箱不得留空",
+              {...register('email', {
+                required: '電子信箱不得留空',
                 pattern: {
                   value: /^\S+@\S+$/i,
-                  message: "電子信箱格式不正確",
+                  message: '電子信箱格式不正確',
                 },
               })}
             />
@@ -265,17 +286,17 @@ const Cart = () => {
             <input
               id="tel"
               type="tel"
-              className={`form-control ${errors.tel && "is-invalid"}`}
+              className={`form-control ${errors.tel && 'is-invalid'}`}
               placeholder="請輸入電話"
-              {...register("tel", {
-                required: "電話不得留空",
+              {...register('tel', {
+                required: '電話不得留空',
                 minLength: {
                   value: 8,
-                  message: "電話至少輸入 8 碼",
+                  message: '電話至少輸入 8 碼',
                 },
                 pattern: {
                   value: /^\d+$/,
-                  message: "電話僅能輸入數字",
+                  message: '電話僅能輸入數字',
                 },
               })}
             />
@@ -290,10 +311,10 @@ const Cart = () => {
             <input
               id="address"
               type="text"
-              className={`form-control ${errors.address && "is-invalid"}`}
+              className={`form-control ${errors.address && 'is-invalid'}`}
               placeholder="請輸入地址"
-              {...register("address", {
-                required: "地址不得留空",
+              {...register('address', {
+                required: '地址不得留空',
               })}
             />
             {errors.address && (
@@ -309,11 +330,15 @@ const Cart = () => {
               className="form-control"
               cols="30"
               rows="10"
-              {...register("message")}
+              {...register('message')}
             ></textarea>
           </div>
           <div className="text-end">
-            <button className="btn btn-primary" type="submit" disabled={!isValid}>
+            <button
+              className="btn btn-primary"
+              type="submit"
+              disabled={!isValid || cart.carts?.length === 0}
+            >
               送出訂單
             </button>
           </div>
