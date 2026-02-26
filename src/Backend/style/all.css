@@ -1,12 +1,8 @@
-.login {
+.form-signin {
+  margin: 0 auto;
+  width: 100%;
+  max-width: 350px;
   display: flex;
   flex-direction: column;
-  align-items: center;
-}
-
-.form-signin {
-  width: 100%;
-  max-width: 330px;
-  padding: 15px;
-  margin: auto;
+  gap: 10px;
 }
